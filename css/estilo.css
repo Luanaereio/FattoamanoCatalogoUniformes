@@ -818,3 +818,20 @@ html.cel .capa-painel { flex: 1 0 auto; min-height: 100%; justify-content: cente
 html.cel .capa-titulo { font-size: calc(var(--pw) * 0.13); }
 html.cel .capa-indice { grid-template-columns: 1fr; max-width: none; }
 html.cel .capa-rodape { margin-top: 24px; }
+
+/* ---------- colecao masculina (pecas do catalogo de atacado, classe .masc) e divisoria ---------- */
+/* capa com 13 pecas no indice e titulo em duas linhas mais longas */
+.capa-titulo { font-size: calc(var(--u) * 5.4); }
+.capa-indice button { padding: calc(var(--u) * 0.6) 0; }
+html.cel .capa-titulo { font-size: calc(var(--pw) * 0.1); }
+/* divisoria: mesmo painel da capa, sem indice */
+.pg-divisoria .capa-titulo { font-size: calc(var(--u) * 6.8); }
+.pg-divisoria .capa-texto { margin-top: calc(var(--u) * 2.6); }
+html.cel .pg-divisoria .capa-titulo { font-size: calc(var(--pw) * 0.13); }
+/* ficha masculina: codigo, preco e PACK ocupam o lugar do logo, que sai (como no catalogo de atacado) */
+.pg-peca.masc .ficha-logo { display: none; }
+.pg-peca.masc .ficha-atacado { margin-top: calc(var(--u) * 1.8); }
+/* no celular, a moldura segue a proporcao das fotos masculinas (mais largas que as dos uniformes) */
+html.cel .pg-peca.masc .peca-modelo { aspect-ratio: 2358 / 3150; }
+html.cel .pg-peca.masc .peca-detalhes figure { aspect-ratio: 960 / 1566; }
+html.cel .pg-peca.masc .ficha-atacado { margin-top: calc(var(--u) * 2.6); }

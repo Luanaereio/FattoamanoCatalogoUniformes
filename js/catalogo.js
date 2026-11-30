@@ -1,5 +1,6 @@
-/* Fatto a Mano: catalogo folheavel de UNIFORMES CORPORATIVOS FEMININOS.
-   Monta as 9 paginas a partir de js/produtos.js (capa, 6 pecas, personalizacao e contato) e uma pagina por folha.
+/* Fatto a Mano: catalogo folheavel de UNIFORMES CORPORATIVOS (colecao feminina e masculina).
+   Monta as paginas a partir de js/produtos.js (capa, pecas femininas, divisoria, pecas masculinas, personalizacao
+   e contato), uma pagina por folha. Feminina: valores sob consulta. Masculina: codigo, preco atacado e PACK.
    Computador: pagina deitada como no PDF, vira em 3D pela borda esquerda.
    Celular (o script marca <html class="cel">): pagina em pe que rola por dentro; as paginas ficam lado a lado e
    deslizam acompanhando o dedo, sem 3D. Tocar ou clicar numa foto abre ela ampliada (visor). */
@@ -12,6 +13,8 @@
   const temMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const LOJA = window.LOJA, ATRIBUTOS = window.ATRIBUTOS, PRODUTOS = window.PRODUTOS;
   const CAPA = window.CAPA, CONSULTA = window.CONSULTA, PERSONALIZACAO = window.PERSONALIZACAO, FINAL = window.FINAL;
+  const DIVISORIA = window.DIVISORIA, ATRIBUTOS_MASCULINOS = window.ATRIBUTOS_MASCULINOS;
+  const masc = (p) => p.colecao === 'masculina';
   const RAZAO = 4800 / 3150; // proporcao da pagina do PDF
 
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -57,47 +60,85 @@
         '<span class="capa-fio" aria-hidden="true"></span>' +
         '<h1 class="capa-titulo">' + CAPA.titulo.map((t, k) => '<span style="--i:' + k + '">' + esc(t) + '</span>').join('') + '<em>' + esc(CAPA.ano) + '</em></h1>' +
         '<p class="capa-texto">' + esc(CAPA.texto) + '</p>' +
-        '<ol class="capa-indice">' + PRODUTOS.map((p, k) => '<li style="--i:' + k + '"><button type="button" data-ir="' + (k + 1) + '"><span>' + n2(k + 1) + '</span>' + esc(p.nome) + '</button></li>').join('') + '</ol>' +
+        // a pagina de cada peca so e conhecida depois que todas as paginas existem (a divisoria fica no meio)
+        '<ol class="capa-indice">' + PRODUTOS.map((p, k) => '<li style="--i:' + k + '"><button type="button" data-ir="' + p.pagina + '"><span>' + n2(k + 1) + '</span>' + esc(p.nome) + '</button></li>').join('') + '</ol>' +
         '<p class="capa-rodape">' + esc(CAPA.rodape) + '</p>' +
       '</div>',
   });
 
-  // 2 a 7. pecas
+  // pecas: primeiro as femininas; antes da primeira masculina entra a divisoria
   PRODUTOS.forEach(p => {
-    p.pagina = pagina({ classe: 'pg-peca', produto: p.id, rotulo: p.nome, html: () => fichaHtml(p) }).indice;
+    if (masc(p) && DIVISORIA && !paginas.some(x => x.classe.indexOf('pg-divisoria') >= 0)) {
+      pagina({
+        classe: 'pg-capa pg-divisoria', rotulo: DIVISORIA.titulo.join(' '),
+        html: () =>
+          '<div class="capa-painel">' +
+            '<p class="capa-rotulo">' + esc(DIVISORIA.rotulo) + '</p>' +
+            '<img class="capa-logo" src="fotos/marca/lockup-escuro.png" alt="' + esc(LOJA.nome + ', ' + LOJA.assinatura) + '">' +
+            '<span class="capa-fio" aria-hidden="true"></span>' +
+            '<h2 class="capa-titulo">' + DIVISORIA.titulo.map((t, k) => '<span style="--i:' + k + '">' + esc(t) + '</span>').join('') + '<em>' + esc(DIVISORIA.ano) + '</em></h2>' +
+            '<p class="capa-texto">' + esc(DIVISORIA.texto) + '</p>' +
+          '</div>',
+      });
+    }
+    p.pagina = pagina({ classe: 'pg-peca' + (masc(p) ? ' masc' : ''), produto: p.id, rotulo: p.nome, html: () => fichaHtml(p) }).indice;
   });
 
   function fichaHtml(p) {
+    const m = masc(p);
     const linhas = p.linhas || [p.nome];
     const d1 = foto('grande', p.id + '-detalhe-1'), d2 = foto('grande', p.id + '-detalhe-2');
+    // larguras dos arquivos media/grande: as fotos masculinas vem do catalogo de atacado e sao maiores
+    const lm = m ? [749, 1348] : [656, 919], ld = m ? [429, 920] : [320, 408];
+    const atributos = m ? ATRIBUTOS_MASCULINOS : ATRIBUTOS;
     return '<figure class="peca-modelo"' + zoom('fotos/zoom/' + p.id + '-modelo.webp', foto('grande', p.id + '-modelo'), p.fotos.modelo) + '>' +
-        img(p.id + '-modelo', p.fotos.modelo, [656, 919], '(max-width: 899px) 100vw, 46vw') + '</figure>' +
+        img(p.id + '-modelo', p.fotos.modelo, lm, '(max-width: 899px) 100vw, 46vw') + '</figure>' +
       '<div class="peca-detalhes">' +
-        '<figure' + zoom(d1, '', p.fotos.detalhe1) + '>' + img(p.id + '-detalhe-1', p.fotos.detalhe1, [320, 408], '(max-width: 899px) 50vw, 19vw') + '</figure>' +
-        '<figure' + zoom(d2, '', p.fotos.detalhe2) + '>' + img(p.id + '-detalhe-2', p.fotos.detalhe2, [320, 408], '(max-width: 899px) 50vw, 19vw') +
+        '<figure' + zoom(d1, '', p.fotos.detalhe1) + '>' + img(p.id + '-detalhe-1', p.fotos.detalhe1, ld, '(max-width: 899px) 50vw, 19vw') + '</figure>' +
+        '<figure' + zoom(d2, '', p.fotos.detalhe2) + '>' + img(p.id + '-detalhe-2', p.fotos.detalhe2, ld, '(max-width: 899px) 50vw, 19vw') +
           '<span class="peca-dica" aria-hidden="true">' + DICA + '</span></figure>' +
       '</div>' +
       '<div class="peca-ficha">' +
-        '<p class="ficha-rotulo">Uniformes corporativos</p>' +
-        '<h2 class="ficha-titulo" aria-label="' + esc(p.nome) + '"><span>' + linhas.map(esc).join(' <br>') + '</span></h2>' +
+        (m ? '<p class="ficha-rotulo">Código</p><p class="ficha-codigo">' + esc(p.ref) + '</p>'
+           : '<p class="ficha-rotulo">Uniformes corporativos</p>') +
+        '<h2 class="ficha-titulo' + (linhas.length > 3 ? ' longo' : '') + '" aria-label="' + esc(p.nome) + '"><span>' + linhas.map(esc).join(' <br>') + '</span></h2>' +
         '<span class="ficha-traco" aria-hidden="true"></span>' +
         '<p class="ficha-descricao">' + esc(p.descricao) + '</p>' +
         '<ul class="ficha-atributos">' +
-          ATRIBUTOS.map((a, k) => '<li style="--i:' + k + '">' + ICONES[a.icone] + '<span>' + esc(a.texto) + '</span></li>').join('') +
+          atributos.map((a, k) => '<li style="--i:' + k + '">' + ICONES[a.icone] + '<span>' + esc(a.texto) + '</span></li>').join('') +
         '</ul>' +
         '<p class="ficha-rotulo ficha-cores-rotulo">Cores disponíveis</p>' +
         '<div class="ficha-cores' + (p.cores.length > 5 ? ' muitas' : '') + '" role="group" aria-label="Cores">' +
           p.cores.map((c, k) => '<button type="button" class="cor" data-cor="' + c.id + '" style="--hex:' + c.hex + ';--i:' + k + '" aria-pressed="' + (k === 0) + '"><i aria-hidden="true"></i>' + esc(c.nome) + '</button>').join('') +
         '</div>' +
-        '<p class="ficha-atacado"><span>' + esc(CONSULTA.selo) + '</span></p>' +
-        '<p class="ficha-consulta">' + esc(CONSULTA.titulo) + '</p>' +
-        '<p class="ficha-consulta-texto">' + esc(CONSULTA.texto) + '</p>' +
-        '<a class="ficha-zap" target="_blank" rel="noopener">' + ICONES.zap + '<span>Pedir orçamento pelo WhatsApp</span></a>' +
+        (m ? precoHtml(p)
+           : '<p class="ficha-atacado"><span>' + esc(CONSULTA.selo) + '</span></p>' +
+             '<p class="ficha-consulta">' + esc(CONSULTA.titulo) + '</p>' +
+             '<p class="ficha-consulta-texto">' + esc(CONSULTA.texto) + '</p>') +
+        '<a class="ficha-zap" target="_blank" rel="noopener">' + ICONES.zap + '<span>' + (m ? 'Pedir pelo WhatsApp' : 'Pedir orçamento pelo WhatsApp') + '</span></a>' +
         '<img class="ficha-logo" src="fotos/marca/lockup-escuro.png" alt="" aria-hidden="true">' +
       '</div>';
   }
 
-  // 8. personalizacao (igual ao PDF)
+  // preco atacado, "por peca" e tabela PACK das pecas masculinas (igual ao catalogo de atacado)
+  function precoHtml(p) {
+    const pk = p.pack;
+    const cols = pk.colunas.length + 2;
+    let n = 0; // ordem das celulas do PACK, para o carimbo uma a uma
+    const cel = (tag, conteudo, extra) => '<' + tag + ' style="--i:' + (n++) + '"' + (extra || '') + '>' + conteudo + '</' + tag + '>';
+    return '<p class="ficha-atacado"><span>Preço atacado</span></p>' +
+      '<p class="ficha-preco"><small>R$</small><b data-valor="' + p.preco + '">' + reais(p.preco) + '</b></p>' +
+      '<p class="ficha-porpeca">por peça</p>' +
+      '<table class="ficha-pack">' +
+        '<thead><tr>' + cel('th', 'Pack', ' colspan="' + cols + '"') + '</tr>' +
+        '<tr>' + cel('th', esc(pk.rotuloColunas)) + pk.colunas.map(c => cel('th', esc(c))).join('') + cel('th', 'Total') + '</tr></thead>' +
+        '<tbody>' + pk.linhas.map(l =>
+          '<tr>' + cel('th', esc(l.rotulo)) + l.valores.map(v => cel('td', esc(v))).join('') + cel('td', l.total != null ? esc(l.total) : '') + '</tr>'
+        ).join('') + '</tbody>' +
+      '</table>';
+  }
+
+  // personalizacao (igual ao PDF)
   pagina({
     classe: 'pg-perso', rotulo: 'Personalização',
     html: () =>
@@ -109,7 +150,7 @@
       '<a class="perso-zap" href="' + esc(zapLink(LOJA.mensagemGeral)) + '" target="_blank" rel="noopener">' + ICONES.zap + '<span>Falar sobre personalização</span></a>',
   });
 
-  // 9. contato
+  // contato
   pagina({
     classe: 'pg-final', rotulo: 'Contato',
     html: () =>
@@ -169,7 +210,7 @@
       f.innerHTML =
         '<div class="lado frente" data-pagina="' + pg.indice + '"><div class="pg ' + pg.classe + '"' + (pg.produto ? ' data-produto="' + pg.produto + '"' : '') + '>' + pg.html() + '</div>' +
           // no celular, aviso fixo de que a pagina da peca continua para baixo (fica fora da area que rola)
-          (pg.produto ? '<span class="pista-rolar" aria-hidden="true">Cores e orçamento</span>' : '') +
+          (pg.produto ? '<span class="pista-rolar" aria-hidden="true">' + (pg.classe.indexOf('masc') >= 0 ? 'Cores e preço' : 'Cores e orçamento') + '</span>' : '') +
         '</div>' +
         '<div class="lado verso" aria-hidden="true"></div>';
       livro.appendChild(f);
@@ -475,9 +516,15 @@
       function escolher(id) {
         const c = p.cores.find(x => x.id === id) || p.cores[0];
         botoes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cor === c.id)));
-        zap.href = zapLink(LOJA.mensagem.replace('{peca}', p.nome).replace('{cor}', c.nome));
-        zap.setAttribute('aria-label', 'Pedir orçamento de ' + p.nome + ' na cor ' + c.nome + ' pelo WhatsApp');
-        $('span', zap).textContent = 'Pedir orçamento · ' + c.nome;
+        if (masc(p)) {
+          zap.href = zapLink(LOJA.mensagemComCodigo.replace('{peca}', p.nome).replace('{ref}', p.ref).replace('{cor}', c.nome));
+          zap.setAttribute('aria-label', 'Pedir ' + p.nome + ' na cor ' + c.nome + ' pelo WhatsApp');
+          $('span', zap).textContent = 'Pedir pelo WhatsApp · ' + c.nome;
+        } else {
+          zap.href = zapLink(LOJA.mensagem.replace('{peca}', p.nome).replace('{cor}', c.nome));
+          zap.setAttribute('aria-label', 'Pedir orçamento de ' + p.nome + ' na cor ' + c.nome + ' pelo WhatsApp');
+          $('span', zap).textContent = 'Pedir orçamento · ' + c.nome;
+        }
       }
       botoes.forEach(b => b.addEventListener('click', () => escolher(b.dataset.cor)));
       escolher(p.cores[0].id);
