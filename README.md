@@ -6,7 +6,7 @@ Site estático, sem build. Publicado pela Vercel.
 
 ## Páginas
 
-1. Capa: só textos, "Uniformes corporativos / Coleção feminina e masculina 2026" e índice que leva a cada uma das 13 peças
+1. Capa: só textos, "Uniformes corporativos / Coleção feminina e masculina 2026" e índice que leva a cada uma das 14 peças
 2. Camisa social feminina
 3. Colete e calça de alfaiataria
 4. Calça de alfaiataria
@@ -19,14 +19,15 @@ Site estático, sem build. Publicado pela Vercel.
 11. Costume PV com elastano (2601105)
 12. Camisa social algodão com elastano (2601200)
 13. Camisa 100% algodão (2601201)
-14. Calça poliamida com elastano bolso faca (2601401)
-15. Calça algodão com elastano bolso faca com ajuste (2601400)
-16. Personalização (bordado, silk, sublimação, DTF)
-17. Contato (WhatsApp e e-mail)
+14. Camiseta básica (Preto e Azul Marinho; sem código e preço por enquanto, sai "Valores sob consulta")
+15. Calça poliamida com elastano bolso faca (2601401)
+16. Calça algodão com elastano bolso faca com ajuste (2601400)
+17. Personalização (bordado, silk, sublimação, DTF)
+18. Contato (WhatsApp e e-mail)
 
 As peças femininas mostram "Valores sob consulta" e um botão "Pedir orçamento" que abre o WhatsApp com o nome da peça e a cor escolhida.
 
-As peças masculinas (`colecao: 'masculina'` em `js/produtos.js`) vêm do catálogo de atacado (`Luanaereio/FattoamanoCatalogo`) com código, preço atacado por peça e tabela PACK; o WhatsApp leva também o código. Para mudar preço ou PACK, mexa em `js/produtos.js`.
+As peças masculinas (`colecao: 'masculina'` em `js/produtos.js`) vêm do catálogo de atacado (`Luanaereio/FattoamanoCatalogo`) com código, preço atacado por peça e tabela PACK; o WhatsApp leva também o código. Para mudar preço ou PACK, mexa em `js/produtos.js`. Uma peça masculina sem `preco` (hoje a camiseta básica) sai com o mesmo layout, mas "Valores sob consulta" e botão de orçamento; ao preencher `ref`, `preco` e `pack` ela passa a mostrar código, preço e PACK.
 
 ## Onde mexer
 

@@ -1,6 +1,7 @@
 // Fatto a Mano: dados do catalogo de UNIFORMES CORPORATIVOS 2026, com duas colecoes:
 //   feminina: igual ao PDF de atacado dos uniformes, valores sob consulta;
-//   masculina (colecao: 'masculina'): as 7 pecas do "Catalogo Atacado 2026", com codigo, preco e PACK.
+//   masculina (colecao: 'masculina'): as 7 pecas do "Catalogo Atacado 2026", com codigo, preco e PACK,
+//   mais a camiseta basica (sem ref, preco e pack: sai "sob consulta" ate virem os dados).
 // Para trocar texto, cor ou preco, e so mexer aqui. Fotos de cada peca, pelo id:
 //   fotos/grande/<id>-modelo.webp      foto grande da modelo
 //   fotos/grande/<id>-detalhe-1.webp   detalhe de cima
@@ -214,6 +215,17 @@ window.PRODUTOS = [
     ],
     pack: PACK_CAMISA,
     fotos: { modelo: 'Camisa azul-marinho no modelo', detalhe1: 'Punho da camisa branca com botões gravados', detalhe2: 'Punho da camisa bege no modelo' },
+  },
+  {
+    id: 'camiseta-basica', colecao: 'masculina',   // sem ref, preco e pack: sai "sob consulta"
+    nome: 'Camiseta básica',
+    linhas: ['Camiseta', 'básica'],
+    descricao: 'Malha de alta qualidade, gola redonda e caimento slim perfeito. Elegância e conforto do dia a dia.',
+    cores: [
+      { id: 'preto',        nome: 'Preto',        hex: '#171717' },
+      { id: 'azul-marinho', nome: 'Azul Marinho', hex: '#1b2a4b' },
+    ],
+    fotos: { modelo: 'Camiseta básica preta com calça bege no modelo', detalhe1: 'Gola redonda da camiseta básica preta', detalhe2: 'Manga da camiseta básica preta' },
   },
   {
     id: '2601401', ref: '2601401', colecao: 'masculina',

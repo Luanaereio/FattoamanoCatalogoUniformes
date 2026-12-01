@@ -15,6 +15,7 @@
   const CAPA = window.CAPA, CONSULTA = window.CONSULTA, PERSONALIZACAO = window.PERSONALIZACAO, FINAL = window.FINAL;
   const DIVISORIA = window.DIVISORIA, ATRIBUTOS_MASCULINOS = window.ATRIBUTOS_MASCULINOS;
   const masc = (p) => p.colecao === 'masculina';
+  const temPreco = (p) => masc(p) && p.preco != null; // masculina sem preco (camiseta basica) sai "sob consulta"
   const RAZAO = 4800 / 3150; // proporcao da pagina do PDF
 
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -81,7 +82,7 @@
           '</div>',
       });
     }
-    p.pagina = pagina({ classe: 'pg-peca' + (masc(p) ? ' masc' : ''), produto: p.id, rotulo: p.nome, html: () => fichaHtml(p) }).indice;
+    p.pagina = pagina({ classe: 'pg-peca' + (masc(p) ? ' masc' : ''), produto: p.id, preco: temPreco(p), rotulo: p.nome, html: () => fichaHtml(p) }).indice;
   });
 
   function fichaHtml(p) {
@@ -99,7 +100,7 @@
           '<span class="peca-dica" aria-hidden="true">' + DICA + '</span></figure>' +
       '</div>' +
       '<div class="peca-ficha">' +
-        (m ? '<p class="ficha-rotulo">Código</p><p class="ficha-codigo">' + esc(p.ref) + '</p>'
+        (p.ref ? '<p class="ficha-rotulo">Código</p><p class="ficha-codigo">' + esc(p.ref) + '</p>'
            : '<p class="ficha-rotulo">Uniformes corporativos</p>') +
         '<h2 class="ficha-titulo' + (linhas.length > 3 ? ' longo' : '') + '" aria-label="' + esc(p.nome) + '"><span>' + linhas.map(esc).join(' <br>') + '</span></h2>' +
         '<span class="ficha-traco" aria-hidden="true"></span>' +
@@ -111,11 +112,11 @@
         '<div class="ficha-cores' + (p.cores.length > 5 ? ' muitas' : '') + '" role="group" aria-label="Cores">' +
           p.cores.map((c, k) => '<button type="button" class="cor" data-cor="' + c.id + '" style="--hex:' + c.hex + ';--i:' + k + '" aria-pressed="' + (k === 0) + '"><i aria-hidden="true"></i>' + esc(c.nome) + '</button>').join('') +
         '</div>' +
-        (m ? precoHtml(p)
+        (temPreco(p) ? precoHtml(p)
            : '<p class="ficha-atacado"><span>' + esc(CONSULTA.selo) + '</span></p>' +
              '<p class="ficha-consulta">' + esc(CONSULTA.titulo) + '</p>' +
              '<p class="ficha-consulta-texto">' + esc(CONSULTA.texto) + '</p>') +
-        '<a class="ficha-zap" target="_blank" rel="noopener">' + ICONES.zap + '<span>' + (m ? 'Pedir pelo WhatsApp' : 'Pedir orçamento pelo WhatsApp') + '</span></a>' +
+        '<a class="ficha-zap" target="_blank" rel="noopener">' + ICONES.zap + '<span>' + (temPreco(p) ? 'Pedir pelo WhatsApp' : 'Pedir orçamento pelo WhatsApp') + '</span></a>' +
         '<img class="ficha-logo" src="fotos/marca/lockup-escuro.png" alt="" aria-hidden="true">' +
       '</div>';
   }
@@ -210,7 +211,7 @@
       f.innerHTML =
         '<div class="lado frente" data-pagina="' + pg.indice + '"><div class="pg ' + pg.classe + '"' + (pg.produto ? ' data-produto="' + pg.produto + '"' : '') + '>' + pg.html() + '</div>' +
           // no celular, aviso fixo de que a pagina da peca continua para baixo (fica fora da area que rola)
-          (pg.produto ? '<span class="pista-rolar" aria-hidden="true">' + (pg.classe.indexOf('masc') >= 0 ? 'Cores e preço' : 'Cores e orçamento') + '</span>' : '') +
+          (pg.produto ? '<span class="pista-rolar" aria-hidden="true">' + (pg.preco ? 'Cores e preço' : 'Cores e orçamento') + '</span>' : '') +
         '</div>' +
         '<div class="lado verso" aria-hidden="true"></div>';
       livro.appendChild(f);
@@ -516,7 +517,7 @@
       function escolher(id) {
         const c = p.cores.find(x => x.id === id) || p.cores[0];
         botoes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cor === c.id)));
-        if (masc(p)) {
+        if (temPreco(p)) {
           zap.href = zapLink(LOJA.mensagemComCodigo.replace('{peca}', p.nome).replace('{ref}', p.ref).replace('{cor}', c.nome));
           zap.setAttribute('aria-label', 'Pedir ' + p.nome + ' na cor ' + c.nome + ' pelo WhatsApp');
           $('span', zap).textContent = 'Pedir pelo WhatsApp · ' + c.nome;
